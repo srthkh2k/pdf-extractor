@@ -1,0 +1,58 @@
+Preprint
+ARE LARGE REASONING MODELS INTERRUPTIBLE?
+Tsung-Han Wu∗
+, Mihran Miroyan∗
+, David M. Chan,
+Trevor Darrell, Narges Norouzi, Joseph E. Gonzalez
+University of California, Berkeley
+ABSTRACT
+Large Reasoning Models (LRMs) excel at complex reasoning but are traditionally
+evaluated in static, “frozen world” settings: model responses are assumed to be
+instantaneous, and the context of a request is presumed to be immutable over the
+duration of the response. While generally true for short-term tasks, the “frozen world”
+assumption breaks down in modern reasoning tasks such as assistive programming,
+where models may take hours to think through problems and code may change
+dramatically from the time the model starts thinking to the model’s final output. In
+this work, we challenge the frozen world assumption and evaluate LRM robustness
+under two realistic dynamic scenarios: interruptions, which test the quality of the
+model’s partial outputs on a limited budget, and dynamic context, which tests model
+adaptation to in-flight changes. Across mathematics and programming benchmarks that
+require long-form reasoning, static evaluations consistently overestimate robustness:
+even state-of-the-art LRMs, which achieve high accuracy in static settings, can fail
+unpredictably when interrupted or exposed to changing context, with performance
+dropping by up to 60% when updates are introduced late in the reasoning process. Our
+analysis further reveals several novel failure modes, including reasoning leakage, where
+models fold the reasoning into their final answer when interrupted; panic, where under
+time pressure models abandon reasoning entirely and return incorrect answers; and
+self-doubt, where performance degrades while incorporating updated information.
+ Project Page § Code Dataset
+1 INTRODUCTION
+Large Reasoning Models (LRMs) have achieved state-of-the-art performance on complex, multi-step
+reasoning tasks (Agarwal et al., 2025; Yang et al., 2025). The dominant paradigm for evaluating these
+models, however, remains static and turn-based. In this setup, a model receives a fixed problem, generates
+a complete response, and the environment is assumed to be “frozen” during its computation. By adopting
+this sequential binary interaction paradigm, existing models fail to capture the fluid and interactive nature
+of real-world problem-solving, where environments evolve, collaborators intervene, and goals change.
+For example, a user may want to interrupt a long-running computation (test-time compute) to get a quick,
+partial answer. Perhaps the user observes a flaw in the reasoning or their initial request and would like
+to interject new information or instructions. Alternatively, a coding agent needs to be able to work in an
+environment where other agents and users are also modifying the same codebase. The standard method
+for handling these intervening situations – aborting the entire process, manually editing the context, and
+restarting from scratch – is inefficient, disrupts user workflows, and loses important partial context.
+Intuitively, interrupting a generation seems as simple as closing the reasoning or agent message and
+inserting user feedback. Indeed, some public models already expose ad-hoc mechanisms (e.g., injecting
+a new user turn, or discarding existing traces and restarting). However, what are the implications of these
+modes of intervention? Do LRMs produce progressively better answers as more of the reasoning trace
+accrues, and how gracefully do they degrade under hard stops? Can models heed requests to speed up
+by compressing or truncating their own reasoning, without loss in quality? When new information arrives
+mid-inference, can models recognize and respond to the problem shift? And, how sensitive are these
+behaviors to the timing and surface form of the intervention?
+1
+*Equal contribution.
+1
+arXiv:2510.11713v1
+[cs.CL]
+13
+Oct
+2025
+
